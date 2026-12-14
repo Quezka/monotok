@@ -61,6 +61,11 @@ is not public, so its exact numbers may differ.
 - **Everywhere, without the plugin:** add `@/path/to/monotok/AGENTS.md` to `~/.claude/CLAUDE.md`.
 - **Turn off:** write `monotok off`.
 
+**Subagents first (0.5):** the main conversation acts as an orchestrator. Heavy work (wide searches,
+builds, CI waits, reviews) goes to subagents, parallel when independent, and only their short Monotok
+reports come back, so the main context stays small. The plugin also ships an `orchestrate` skill with
+the step-by-step workflow (`skills/orchestrate/SKILL.md`).
+
 Payload stays verbatim (code, paths, errors, numbers). Security warnings and
 confirmations for irreversible actions are written in plain language.
 

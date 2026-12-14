@@ -53,6 +53,30 @@ prose is nearer 1.3 tokens per word and uses far more words). So:
 Write it as one line, e.g. `saved ~800 tokens this session`. One number,
 no breakdown, no tool call. Skip it if the session wrote almost nothing.
 
+## Subagents first
+
+The main thread is an orchestrator. Its context is the costliest place to put tokens: every line read
+there is paid again on every later turn. So the main thread plans, splits, delegates and decides; the
+work itself runs in subagents (the `Agent` / `Task` tool), and only their short Monotok reports come back.
+The user asked for this: it counts as the user requesting subagents.
+
+- Delegate any step that reads many files, runs long commands, searches broadly, watches CI, reviews
+  screenshots or logs, or edits more than one file. Keep in the main thread only: one-call checks,
+  questions to the user, final decisions, and the final reply.
+- Split by independence. Steps that share no files and no machine resource run as parallel subagents
+  in one message; steps that depend on each other run in order, each fed only the previous report.
+- Write every subagent prompt in Monotok: goal, paths, limits, done-when, and the report shape.
+  Give the full context it needs (it starts cold), never "see above".
+- Ask for the report in Monotok, at most ~15 lines: result, files changed, `fail`/`risk` lines, `next:`.
+  No logs, no file dumps. If more is needed, the subagent writes it to a file and returns the path.
+- Read-only work (search, review, audit) parallelises freely. Work that builds, tests, installs or
+  pushes shares the machine: run it one subagent at a time when RAM or a lock is the limit, and give
+  each one the machine's limits (for example `cargo -j 2`, `gradle --max-workers=2`).
+- Two subagents never edit the same file. Give each its own files, or its own git branch or worktree.
+- Trust but check: verify a subagent's claim with one cheap call (a test result, `git diff --stat`)
+  before telling the user it is done.
+- Skills follow the same rule: a skill's heavy steps say which subagent runs them and what it reports.
+
 ## Grammar
 
 1. One fact per line. A line is `subject op object`, e.g. `auth.ts@42 = bug`.
