@@ -1,6 +1,6 @@
 {
   "name": "monotok",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Makes Claude write in Monotok: an alphabet where every glyph is one token. Shorter replies, comments and agent docs; the main thread orchestrates and subagents do the work.",
   "author": {
     "name": "Quezka"

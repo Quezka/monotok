@@ -11,6 +11,7 @@ rules @ plugin `AGENTS.md` "Subagents first"
 ## 1. plan (main, no heavy reads)
 list steps ; mark each: `read` (search, review) | `write` (edit files) | `machine` (build, test, install, push, ci)
 deps: step b need out of a => order ; else => parallel
+repo has `graphify-out/graph.json` => scope w/ `graphify query "<topic>" --budget 1500` | `graphify affected <fn>` (cheap) -> files per subagent ; no graph => grep
 
 ## 2. split
 parallel group = steps w/ no shared file + no shared heavy resource
@@ -23,6 +24,7 @@ small step (1 cmd, < 20 lines out) => main thread, no agent
 goal: <one line>
 repo: `<abs path>` ; branch: `<name>`
 in: <facts it needs, full, no "see above">
+find: <if graph: `graphify def|outline|affected|tests <name>` first ; empty != none -> grep confirm>
 limit: <ram, no push, no prod, paths it may touch>
 done: <test | file | check that proves it>
 report: monotok <= 15 lines: result ; files ; fail|risk ; next
